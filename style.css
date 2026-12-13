@@ -1,0 +1,117 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fc;
+  color: #222;
+}
+
+nav {
+  background: #101827;
+  color: white;
+  padding: 20px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+nav h2 {
+  color: #60a5fa;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 18px;
+}
+
+nav a:hover {
+  color: #60a5fa;
+}
+
+.hero {
+  background: linear-gradient(135deg, #101827, #294b7a);
+  color: white;
+  text-align: center;
+  padding: 120px 20px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  margin: 18px 0;
+}
+
+.hero h1 span {
+  color: #60a5fa;
+}
+
+.hero h2 {
+  margin-bottom: 18px;
+}
+
+.btn {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 13px 25px;
+  margin-top: 25px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+section:not(.hero) {
+  padding: 70px 10%;
+  text-align: center;
+}
+
+section h2 {
+  color: #2563eb;
+  margin-bottom: 25px;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.cards div {
+  background: white;
+  padding: 30px;
+  min-width: 180px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px #00000012;
+}
+
+footer {
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+@media(max-width: 600px) {
+  nav {
+    flex-direction: column;
+  }
+
+  nav a {
+    margin: 5px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+}
