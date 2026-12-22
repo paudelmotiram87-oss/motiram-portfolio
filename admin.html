@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Motiram Paudel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      padding: 25px;
+      text-align: center;
+    }
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+    }
+    input, button {
+      padding: 12px;
+      margin: 8px;
+      max-width: 100%;
+    }
+    button {
+      background: #1769aa;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .photo {
+      display: inline-block;
+      margin: 10px;
+    }
+    .photo img {
+      width: 150px;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+    #dashboard { display: none; }
+    #message { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Motiram Paudel - Admin</h1>
+
+    <div id="login">
+      <h2>Admin Login</h2>
+      <input id="email" type="email" placeholder="Admin Email"><br>
+      <input id="password" type="password" placeholder="Password"><br>
+      <button id="loginBtn">Login</button>
+    </div>
+
+    <div id="dashboard">
+      <h2>Upload Photos</h2>
+      <input id="photos" type="file" accept="image/*" multiple><br>
+      <button id="uploadBtn">Upload Photos</button>
+      <button id="logoutBtn">Logout</button>
+      <h2>Uploaded Photos</h2>
+      <div id="photoList"></div>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <script type="module">
+    import { createClient } from
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const supabase = createClient(
+      'https://xygezmrkecyibnnziocm.supabase.co',
+      'sb_publishable_F_oXIrm3aS4C-rx5SkRVoQ_UtD0mSZ3'
+    );
+
+    const bucket = 'portfolio-photos';
+
+    const loginBox = document.getElementById('login');
+    const dashboard = document.getElementById('dashboard');
+    const message = document.getElementById('message');
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    async function loadPhotos() {
+      const { data, error } = await supabase.storage
+        .from(bucket)
+        .list('', {
+          limit: 100,
+          sortBy: { column: 'created_at', order: 'desc' }
+        });
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      const photoList = document.getElementById('photoList');
+      photoList.replaceChildren();
+
+      data.filter(file => file.name).forEach(file => {
+        const { data: urlData } = supabase.storage
+          .from(bucket)
+          .getPublicUrl(file.name);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'photo';
+
+        const img = document.createElement('img');
+        img.src = urlData.publicUrl;
+        img.alt = file.name;
+
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+
+        del.onclick = async () => {
+          if (!confirm('Delete this photo?')) return;
+
+          const { error } = await supabase.storage
+            .from(bucket)
+            .remove([file.name]);
+
+          if (error) {
+            showMessage(error.message);
+          } else {
+            showMessage('Photo deleted.');
+            loadPhotos();
+          }
+        };
+
+        wrapper.append(img, del);
+        photoList.appendChild(wrapper);
+      });
+    }
+
+    async function checkLogin() {
+      const { data } = await supabase.auth.getSession();
+
+      if (data.session) {
+        loginBox.style.display = 'none';
+        dashboard.style.display = 'block';
+        loadPhotos();
+      }
+    }
+
+    document.getElementById('loginBtn').onclick = async () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage(error.message);
+      } else {
+        showMessage('Login successful!');
+        checkLogin();
+      }
+    };
+
+    document.getElementById('uploadBtn').onclick = async () => {
+      const files = document.getElementById('photos').files;
+
+      if (!files.length) {
+        showMessage('Please select photos first.');
+        return;
+      }
+
+      showMessage('Uploading...');
+
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = Date.now() + '-' + safeName;
+
+        const { error } = await supabase.storage
+          .from(bucket)
+          .upload(filePath, file, {
+            contentType: file.type,
+            upsert: false
+          });
+
+        if (error) {
+          showMessage('Upload error: ' + error.message);
+          return;
+        }
+      }
+
+      document.getElementById('photos').value = '';
+      showMessage('All photos uploaded successfully!');
+      loadPhotos();
+    };
+
+    document.getElementById('logoutBtn').onclick = async () => {
+      await supabase.auth.signOut();
+      dashboard.style.display = 'none';
+      loginBox.style.display = 'block';
+      showMessage('Logged out.');
+    };
+
+    checkLogin();
+  </script>
+</body>
+</html>
