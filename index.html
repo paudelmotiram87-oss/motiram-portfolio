@@ -141,45 +141,22 @@ document.getElementById('photoViewer').onclick = (e) => {
 </script>
 
 
-  <!-- DOCUMENTS SECTION -->
-  <section id="documents">
-    <h2>My PDF & Documents</h2>
-    <div class="file-list">
-      <div>
-        <h3>My CV</h3>
-        <a href="documents/my-cv.pdf" target="_blank">
-          View / Download CV
-        </a>
-      </div>
+ 
+<!-- DOCUMENTS SECTION -->
+<section id="documents">
+  <h2>My PDF & Documents</h2>
+  <div class="file-list" id="publicDocuments">
+    <p>Loading documents...</p>
+  </div>
+</section>
 
-      <div>
-        <h3>My Certificates</h3>
-        <a href="documents/certificates.pdf" target="_blank">
-          View / Download Certificates
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- OTHER FILES SECTION -->
-  <section id="files">
-    <h2>Other Files</h2>
-    <div class="file-list">
-      <div>
-        <h3>My ZIP File</h3>
-        <a href="files/my-file.zip" download>
-          Download File
-        </a>
-      </div>
-
-      <div>
-        <h3>My Word Document</h3>
-        <a href="files/my-document.docx" download>
-          Download Document
-        </a>
-      </div>
-    </div>
-  </section>
+<!-- OTHER FILES SECTION -->
+<section id="files">
+  <h2>Other Files</h2>
+  <div class="file-list" id="publicFiles">
+    <p>Loading files...</p>
+  </div>
+</section>
 
   <section id="contact">
     <h2>Contact Me</h2>
@@ -189,6 +166,68 @@ document.getElementById('photoViewer').onclick = (e) => {
   <footer>
     © 2026 Motiram Paudel. All Rights Reserved.
   </footer>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient(
+  'https://xygezmrkecyibnnziocm.supabase.co',
+  'sb_publishable_F_oXIrm3aS4C-rx5SkRVoQ_UtD0mSZ3'
+);
+
+async function showFiles(bucket, containerId) {
+  const container = document.getElementById(containerId);
+
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .list('', {
+      limit: 100,
+      sortBy: { column: 'created_at', order: 'desc' }
+    });
+
+  container.replaceChildren();
+
+  if (error) {
+    container.textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  const files = data.filter(file =>
+    file.name && !file.name.startsWith('.')
+  );
+
+  if (files.length === 0) {
+    container.textContent = 'No files uploaded yet.';
+    return;
+  }
+
+  files.forEach(file => {
+    const { data: urlData } = supabase.storage
+      .from(bucket)
+      .getPublicUrl(file.name);
+
+    const item = document.createElement('div');
+    item.className = 'file-item';
+
+    const title = document.createElement('h3');
+    title.textContent = file.name;
+
+    const link = document.createElement('a');
+    link.href = urlData.publicUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'View / Download';
+    link.download = file.name;
+
+    item.append(title, link);
+    container.appendChild(item);
+  });
+}
+
+showFiles('portfolio-documents', 'publicDocuments');
+showFiles('portfolio-files', 'publicFiles');
+</script>
 
 </body>
 </html>
