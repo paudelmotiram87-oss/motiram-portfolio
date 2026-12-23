@@ -64,6 +64,28 @@
     #dashboard { display: none; }
     #message { overflow-wrap: anywhere; }
   </style>
+  
+.message-item {
+  background: #f3f6fa;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.message-item h3 {
+  color: #1769aa;
+}
+
+.message-item p {
+  margin: 8px 0;
+}
+
+.message-item button {
+  background: #dc3545;
+}
+
 </head>
 <body>
 
@@ -99,6 +121,15 @@
       <button id="uploadFiles">Upload Files</button>
       <div id="fileList"></div>
     </div>
+
+<!-- INBOX SECTION -->
+<div class="section">
+  <h2>📩 Contact Messages - Inbox</h2>
+  <button id="refreshMessages">Refresh Messages</button>
+  <div id="messageList">
+    <p>Loading messages...</p>
+  </div>
+</div>
 
     <button id="logoutBtn">Logout</button>
   </div>
