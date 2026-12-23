@@ -113,6 +113,18 @@
   document.getElementById('photoViewer').style.display = 'flex';
 };
       gallery.appendChild(img);
+      const downloadBtn = document.createElement('a');
+downloadBtn.href = img.src;
+downloadBtn.download = 'Motiram-Photo';
+downloadBtn.textContent = 'Download';
+downloadBtn.className = 'download-btn';
+
+const photoBox = document.createElement('div');
+photoBox.className = 'photo-box';
+
+photoBox.appendChild(img);
+photoBox.appendChild(downloadBtn);
+gallery.appendChild(photoBox);
     });
   }
 
