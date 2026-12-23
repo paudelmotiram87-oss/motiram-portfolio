@@ -108,6 +108,10 @@
       img.style.margin = '10px';
       img.style.borderRadius = '10px';
 
+      img.onclick = () => {
+  document.getElementById('largePhoto').src = img.src;
+  document.getElementById('photoViewer').style.display = 'flex';
+};
       gallery.appendChild(img);
     });
   }
