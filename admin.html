@@ -63,9 +63,7 @@
     }
     #dashboard { display: none; }
     #message { overflow-wrap: anywhere; }
-  </style>
-  
-.message-item {
+    .message-item {
   background: #f3f6fa;
   padding: 15px;
   margin: 12px 0;
@@ -86,6 +84,8 @@
   background: #dc3545;
 }
 
+  </style>
+  
 </head>
 <body>
 
@@ -216,13 +216,75 @@
     }
   }
 
-  // LOAD ALL SECTIONS
-  async function loadAll() {
-    await loadItems('portfolio-photos', 'photoList', true);
-    await loadItems('portfolio-documents', 'documentList', false);
-    await loadItems('portfolio-files', 'fileList', false);
+// LOAD CONTACT MESSAGES
+async function loadMessages() {
+  const list = document.getElementById('messageList');
+  list.replaceChildren();
+
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = 'Error: ' + error.message;
+    return;
   }
 
+  if (!data || data.length === 0) {
+    list.textContent = 'No messages yet.';
+    return;
+  }
+
+  data.forEach(msg => {
+    const box = document.createElement('div');
+    box.className = 'message-item';
+
+    const name = document.createElement('h3');
+    name.textContent = msg.name;
+
+    const email = document.createElement('p');
+    email.textContent = 'Email: ' + msg.email;
+
+    const content = document.createElement('p');
+    content.textContent = 'Message: ' + msg.message;
+
+    const date = document.createElement('small');
+    date.textContent = msg.created_at
+      ? new Date(msg.created_at).toLocaleString()
+      : '';
+
+    const del = document.createElement('button');
+    del.textContent = 'Delete Message';
+
+    del.onclick = async () => {
+      if (!confirm('Delete this message?')) return;
+
+      const { error } = await supabase
+        .from('contact_messages')
+        .delete()
+        .eq('id', msg.id);
+
+      if (error) {
+        showMessage(error.message);
+      } else {
+        showMessage('Message deleted!');
+        loadMessages();
+      }
+    };
+
+    box.append(name, email, content, date, document.createElement('br'), del);
+    list.appendChild(box);
+  });
+}
+
+  // LOAD ALL SECTIONS
+  async function loadAll() {
+  await loadItems('portfolio-photos', 'photoList', true);
+  await loadItems('portfolio-documents', 'documentList', false);
+  await loadItems('portfolio-files', 'fileList', false);
+  await loadMessages();
+}
   // UPLOAD FILES
   async function uploadFiles(inputId, bucket, isPhoto) {
     const input = document.getElementById(inputId);
@@ -298,7 +360,10 @@
   document.getElementById('uploadFiles').onclick = () => {
     uploadFiles('otherFiles', 'portfolio-files', false);
   };
-
+  
+document.getElementById('refreshMessages').onclick = () => {
+  loadMessages();
+};
   // LOGOUT
   document.getElementById('logoutBtn').onclick = async () => {
     await supabase.auth.signOut();
