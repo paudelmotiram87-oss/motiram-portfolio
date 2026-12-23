@@ -57,6 +57,12 @@
   </section>
 
  <!-- PHOTOS SECTION -->
+  
+<div id="photoViewer">
+  <span class="close" id="closeViewer">&times;</span>
+  <img id="largePhoto" src="" alt="Large photo">
+</div>
+
 <section id="photos">
   <h2>My Photos</h2>
   <div class="gallery" id="publicGallery">
@@ -70,7 +76,7 @@
 
   const supabase = createClient(
     'https://xygezmrkecyibnnziocm.supabase.co',
-    'YOUR_PUBLISHABLE_KEY'
+    'sb_publishable_F_oXIrm3aS4C-rx5SkRVoQ_UtD0mSZ3'
   );
 
   async function showGallery() {
