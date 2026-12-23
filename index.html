@@ -258,5 +258,50 @@ showFiles('portfolio-documents', 'publicDocuments');
 showFiles('portfolio-files', 'publicFiles');
 </script>
 
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient(
+  'https://xygezmrkecyibnnziocm.supabase.co',
+  'sb_publishable_F_oXIrm3aS4C-rx5SkRVoQ_UtD0mSZ3'
+);
+
+const form = document.getElementById('contactForm');
+const status = document.getElementById('contactStatus');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const message = document.getElementById('contactMessage').value.trim();
+
+  if (!name || !email || !message) {
+    status.textContent = 'Please fill all fields.';
+    return;
+  }
+
+  const button = form.querySelector('button');
+  button.disabled = true;
+  button.textContent = 'Sending...';
+  status.textContent = '';
+
+  const { error } = await supabase
+    .from('contact_messages')
+    .insert([{ name, email, message }]);
+
+  button.disabled = false;
+  button.textContent = 'Send Message';
+
+  if (error) {
+    status.textContent = 'Error: ' + error.message;
+  } else {
+    status.textContent = 'Thank you! Your message was sent successfully.';
+    form.reset();
+  }
+});
+</script>
+
 </body>
 </html>
