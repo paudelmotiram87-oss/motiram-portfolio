@@ -56,13 +56,59 @@
     </div>
   </section>
 
-  <!-- PHOTOS SECTION -->
- <section id="photos">
+ <!-- PHOTOS SECTION -->
+<section id="photos">
   <h2>My Photos</h2>
-  <div class="gallery">
-    <img src="photos/Photo1.png" alt="Motiram Paudel Photo">
+  <div class="gallery" id="publicGallery">
+    <p>Loading photos...</p>
   </div>
 </section>
+
+<script type="module">
+  import { createClient } from
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const supabase = createClient(
+    'https://xygezmrkecyibnnziocm.supabase.co',
+    'YOUR_PUBLISHABLE_KEY'
+  );
+
+  async function showGallery() {
+    const gallery = document.getElementById('publicGallery');
+
+    const { data, error } = await supabase.storage
+      .from('portfolio-photos')
+      .list('', { limit: 100 });
+
+    if (error) {
+      gallery.textContent = 'Error: ' + error.message;
+      return;
+    }
+
+    gallery.innerHTML = '';
+
+    data.filter(file => file.name.endsWith('.png') ||
+      file.name.endsWith('.jpg') ||
+      file.name.endsWith('.jpeg')).forEach(file => {
+
+      const { data: urlData } = supabase.storage
+        .from('portfolio-photos')
+        .getPublicUrl(file.name);
+
+      const img = document.createElement('img');
+      img.src = urlData.publicUrl;
+      img.alt = 'Motiram Paudel Photo';
+      img.style.width = '200px';
+      img.style.margin = '10px';
+      img.style.borderRadius = '10px';
+
+      gallery.appendChild(img);
+    });
+  }
+
+  showGallery();
+</script>
+
 
   <!-- DOCUMENTS SECTION -->
   <section id="documents">
