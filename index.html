@@ -117,6 +117,15 @@
   }
 
   showGallery();
+  document.getElementById('closeViewer').onclick = () => {
+  document.getElementById('photoViewer').style.display = 'none';
+};
+
+document.getElementById('photoViewer').onclick = (e) => {
+  if (e.target.id === 'photoViewer') {
+    e.currentTarget.style.display = 'none';
+  }
+};
 </script>
 
 
