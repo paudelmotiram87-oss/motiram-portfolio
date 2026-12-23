@@ -158,10 +158,39 @@ document.getElementById('photoViewer').onclick = (e) => {
   </div>
 </section>
 
-  <section id="contact">
-    <h2>Contact Me</h2>
-    <p>Email: yourname@example.com</p>
-  </section>
+ 
+<!-- CONTACT SECTION -->
+<section id="contact">
+  <h2>Contact Me</h2>
+  <p>Feel free to send me a message.</p>
+
+  <form id="contactForm">
+    <input
+      type="text"
+      id="contactName"
+      placeholder="Your Name"
+      required
+    >
+
+    <input
+      type="email"
+      id="contactEmail"
+      placeholder="Your Email"
+      required
+    >
+
+    <textarea
+      id="contactMessage"
+      placeholder="Write your message..."
+      required
+    ></textarea>
+
+    <button type="submit">Send Message</button>
+  </form>
+
+  <p id="contactStatus"></p>
+</section>
+
 
   <footer>
     © 2026 Motiram Paudel. All Rights Reserved.
